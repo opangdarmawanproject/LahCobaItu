@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lah Coba Itu! by OpangDarmawan</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #FF9A9E 0%, #FECFEF 99%, #FECFEF 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            touch-action: manipulation; /* Mencegah zoom saat double tap cepat di mobile */
+        }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(10px);
+            border: 4px solid white;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+        .btn-bounce {
+            transition: transform 0.1s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .btn-bounce:active {
+            transform: scale(0.92);
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+        .shake-anim {
+            animation: shake 0.4s ease-in-out;
+        }
+        @keyframes popIn {
+            0% { transform: scale(0.5); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .pop-in {
+            animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+        /* Confetti Styles for TAMAT */
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background-color: #f00;
+            animation: fall linear forwards;
+            z-index: 100;
+        }
+        @keyframes fall {
+            to { transform: translateY(100vh) rotate(720deg); }
+        }
+        
+        .hide { display: none !important; }
+    </style>
+</head>
+<body class="text-gray-800">
+
+    <div id="app-container" class="glass-panel w-full max-w-md h-[100vh] sm:h-auto sm:min-h-[600px] sm:rounded-[2rem] flex flex-col relative overflow-hidden">
+        
+        <!-- MAIN MENU SCREEN -->
+        <div id="screen-menu" class="flex-1 flex flex-col items-center justify-center p-6 text-center">
+            <h1 class="text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-red-500 to-orange-500 mb-2 drop-shadow-sm leading-tight">Lah Coba<br>Itu!</h1>
+            <p class="text-lg font-bold text-gray-500 mb-8">by OpangDarmawan</p>
+            
+            <div class="text-6xl mb-8 animate-bounce">🤔💡</div>
+            
+            <p class="text-sm font-semibold mb-6 px-4">Game tebak gambar kocak dan mengecoh.<br>Ada 5 Level menantimu!</p>
+            
+            <button onclick="startGame()" class="btn-bounce w-full bg-gradient-to-r from-green-400 to-emerald-500 text-white font-bold text-xl py-4 rounded-2xl shadow-[0_6px_0_#059669] hover:shadow-[0_4px_0_#059669] hover:translate-y-[2px] active:shadow-none active:translate-y-[6px] transition-all">
+                MULAI MAIN
+            </button>
+        </div>
+
+        <!-- GAMEPLAY SCREEN -->
+        <div id="screen-game" class="flex-1 flex flex-col p-5 hide">
+            <!-- Header -->
+            <div class="flex justify-between items-center mb-4">
+                <div class="bg-white px-4 py-2 rounded-xl font-bold text-blue-600 shadow-sm border-2 border-blue-100">
+                    Level: <span id="ui-level" class="text-xl">1</span>/5
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="pauseGame()" class="btn-bounce bg-yellow-400 p-3 rounded-xl shadow-[0_4px_0_#ca8a04] text-white">
+                        <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zM7 8a1 1 0 012 0v4a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v4a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd"></path></svg>
+                    </button>
+                    <button onclick="confirmRestart()" class="btn-bounce bg-red-400 p-3 rounded-xl shadow-[0_4px_0_#b91c1c] text-white">
+                        <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M4 2a1 1 0 011 1v2.101a7.002 7.002 0 0111.601 2.566 1 1 0 11-1.885.666A5.002 5.002 0 005.999 7H9a1 1 0 010 2H4a1 1 0 01-1-1V3a1 1 0 011-1zm.008 9.057a1 1 0 011.276.61A5.002 5.002 0 0014.001 13H11a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0v-2.101a7.002 7.002 0 01-11.601-2.566 1 1 0 01.61-1.276z" clip-rule="evenodd"></path></svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Progress in Level -->
+            <div class="w-full bg-gray-200 rounded-full h-3 mb-6 shadow-inner">
+                <div id="ui-progress" class="bg-gradient-to-r from-blue-400 to-blue-600 h-3 rounded-full transition-all duration-300" style="width: 20%"></div>
+            </div>
+
+            <!-- Puzzle Image (Emojis) -->
+            <div id="puzzle-container" class="flex-1 flex items-center justify-center bg-white rounded-3xl border-4 border-gray-100 shadow-sm mb-6 min-h-[160px]">
+                <div id="ui-emojis" class="text-7xl sm:text-8xl select-none tracking-widest pop-in text-center">
+                    <!-- Emojis go here -->
+                </div>
+            </div>
+
+            <!-- Options Grid -->
+            <div class="grid grid-cols-2 gap-3 pb-4" id="ui-options">
+                <!-- Options generated via JS -->
+            </div>
+        </div>
+
+        <!-- OVERLAYS / MODALS -->
+        
+        <!-- Pause Modal -->
+        <div id="modal-pause" class="absolute inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-6 hide z-50">
+            <div class="bg-white p-8 rounded-3xl text-center w-full max-w-sm pop-in border-4 border-yellow-400">
+                <h2 class="text-3xl font-black text-yellow-500 mb-4">WAKTU JEDA</h2>
+                <p class="mb-8 font-semibold text-gray-600">Nyerah nih ceritanya?</p>
+                <div class="flex flex-col gap-3">
+                    <button onclick="resumeGame()" class="btn-bounce bg-blue-500 text-white font-bold py-3 rounded-xl shadow-[0_4px_0_#1d4ed8]">LANJUT MAIN</button>
+                    <button onclick="confirmRestart()" class="btn-bounce bg-red-500 text-white font-bold py-3 rounded-xl shadow-[0_4px_0_#b91c1c]">ULANG DARI AWAL</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Feedback Modal (Wrong Answer / Custom Alert) -->
+        <div id="modal-feedback" class="absolute inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-6 hide z-50">
+            <div class="bg-white p-8 rounded-3xl text-center w-full max-w-sm pop-in border-4 border-red-500">
+                <div class="text-5xl mb-4">🤣</div>
+                <h2 class="text-2xl font-black text-red-500 mb-2">SALAH WOY!</h2>
+                <p id="feedback-msg" class="mb-6 font-semibold text-gray-600">Mikir lagi, jangan asal pencet!</p>
+                <button onclick="closeFeedback()" class="btn-bounce w-full bg-red-500 text-white font-bold py-3 rounded-xl shadow-[0_4px_0_#b91c1c]">COBA LAGI</button>
+            </div>
+        </div>
+
+        <!-- Level Up Modal -->
+        <div id="modal-levelup" class="absolute inset-0 bg-blue-500/90 flex items-center justify-center p-6 hide z-50">
+            <div class="bg-white p-8 rounded-3xl text-center w-full max-w-sm pop-in border-4 border-white shadow-2xl">
+                <div class="text-6xl mb-4">🚀</div>
+                <h2 class="text-3xl font-black text-blue-600 mb-2">LEVEL UP!</h2>
+                <p class="mb-6 font-bold text-gray-600">Level <span id="next-level-num">2</span> nih, makin susah pastinya!</p>
+                <button onclick="startNextLevel()" class="btn-bounce w-full bg-blue-600 text-white font-bold py-3 rounded-xl shadow-[0_4px_0_#1e3a8a]">SIKAT!</button>
+            </div>
+        </div>
+
+        <!-- Game Over / Tamat Modal -->
+        <div id="modal-tamat" class="absolute inset-0 bg-yellow-400 flex flex-col items-center justify-center p-6 hide z-50 overflow-hidden">
+            <div class="z-10 bg-white p-8 rounded-3xl text-center w-full max-w-sm pop-in border-8 border-orange-500 shadow-2xl">
+                <div class="text-7xl mb-4 animate-bounce">🏆</div>
+                <h1 class="text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-red-500 to-orange-500 mb-2">TAMAT!</h1>
+                <p class="text-lg font-bold text-gray-700 mb-6">Gila, lo pinter juga ternyata!<br>Selamat!</p>
+                <button onclick="returnToMenu()" class="btn-bounce w-full bg-orange-500 text-white font-bold py-4 rounded-2xl shadow-[0_6px_0_#c2410c] text-xl">
+                    MAIN LAGI YUK
+                </button>
+            </div>
+        </div>
+        
+    </div>
+
+    <script>
+        // Format: [ "Emojis", "Jawaban Benar", "Pengecoh 1", "Pengecoh 2", "Pengecoh 3" ]
+        const DB_PUZZLES = [
+            ['🚪💨', 'Masuk Angin', 'Keluar Angin', 'Pintu Kentut', 'Angin Duduk'],
+            ['💀💡', 'Mati Lampu', 'Ide Tengkorak', 'Hantu Pintar', 'Kurang Gizi'],
+            ['🤾🦴', 'Banting Tulang', 'Lempar Anjing', 'Sakit Sendi', 'Olahraga Ekstrem'],
+            ['🍯🌙', 'Bulan Madu', 'Lebah Malam', 'Manis Manja', 'Madu Basi'],
+            ['👑🦁', 'Raja Hutan', 'Kucing Sultan', 'Cosplay Singa', 'Hewan Kaya'],
+            ['🦓🚶‍♂️', 'Zebra Cross', 'Kuda Belang Jalan', 'Pejalan Kaki Mulus', 'Manusia Kuda'],
+            ['🧊☕', 'Es Kopi', 'Kopi Beku', 'Air Hitam Dingin', 'Minuman Basi'],
+            ['🦶🐘', 'Kaki Gajah', 'Injek Tikus', 'Sepatu Kebesaran', 'Kaki Bengkak'],
+            ['🏠🤒', 'Rumah Sakit', 'Bangunan Lemah', 'Kost Berhantu', 'Rumah Manja'],
+            ['🚗💨', 'Mobil Mogok', 'Ngebut Berasap', 'Angkot Racing', 'Kentut Mesin'],
+            ['🧠🧼', 'Cuci Otak', 'Mandi Pikiran', 'Otak Bersih', 'Sabun Ajaib'],
+            ['👁️🕵️‍♂️', 'Mata Mata', 'Detektif Rabun', 'Tukang Ngintip', 'Orang Kepo'],
+            ['🌞🌻', 'Bunga Matahari', 'Silau Men', 'Tanaman Panas', 'Musim Kemarau'],
+            ['🌧️🧥', 'Jas Hujan', 'Baju Basah', 'Jaket Anti Badai', 'Orang Kedinginan'],
+            ['🐔🍜', 'Mie Ayam', 'Cacing Rebus', 'Ayam Keriting', 'Spaghetti Kampung'],
+            ['🐮🥛', 'Susu Sapi', 'Air Putih Manis', 'Minuman Sapi', 'Perahan'],
+            ['🍌🥟', 'Pisang Goreng', 'Buah Rebus', 'Cemilan Monyet', 'Pisang Jaket'],
+            ['🐍🪜', 'Ular Tangga', 'Reptil Naik Kelas', 'Hewan Sirkus', 'Tangga Berbisa'],
+            ['🕷️👨', 'Spider-Man', 'Manusia Laba', 'Orang Gabut', 'Kesurupan Serangga'],
+            ['🦇👨', 'Batman', 'Manusia Kelelawar', 'Orang Begadang', 'Manusia Goa'],
+            ['☕🥛', 'Kopi Susu', 'Kopi Putih', 'Minuman Begadang', 'Susu Kotor'],
+            ['🍎🐍', 'Dosa Pertama', 'Ular Makan Buah', 'Apel Berbisa', 'Kebun Binatang'],
+            ['👨‍⚕️🦷', 'Dokter Gigi', 'Tukang Cabut', 'Ahli Sikat', 'Manusia Gusi'],
+            ['👮‍♂️🛏️', 'Polisi Tidur', 'Aparat Malas', 'Penjaga Mimpi', 'Kasur Dinas'],
+            ['🪑⚡', 'Kursi Listrik', 'Tempat Duduk Kesemutan', 'Bangku PLN', 'Setruman'],
+            ['🍞🥜', 'Roti Kacang', 'Sarapan Alergi', 'Roti Berjerawat', 'Makanan Keras'],
+            ['🦐🌶️', 'Udang Balado', 'Seafood Marah', 'Udang Kepanasan', 'Lauk Pedas'],
+            ['🍚🍳', 'Nasi Goreng', 'Sarapan Telur', 'Beras Matang', 'Makanan Kos'],
+            ['🐢🥷', 'Kura-kura Ninja', 'Hewan Lambat Beladiri', 'Kura Sabuk Hitam', 'Reptil Nakal'],
+            ['🚢🧊', 'Titanic', 'Kapal Nabrak', 'Es Batu Raksasa', 'Laut Dingin'],
+            ['🧙‍♂️🧹', 'Harry Potter', 'Tukang Sapu Terbang', 'Kakek Sihir', 'Cleaning Service'],
+            ['🐼🥋', 'Kungfu Panda', 'Beruang Jagoan', 'Hewan Endut Beladiri', 'Panda Emosi'],
+            ['🦁👑', 'Lion King', 'Singa Sultan', 'Kucing Pakai Mahkota', 'Raja Kebun Binatang'],
+            ['🚲🏔️', 'Sepeda Gunung', 'Gowes Nanjak', 'Kendaraan Ekstrem', 'Sepeda Nyasar'],
+            ['🏃‍♂️🏃‍♀️', 'Lari Pagi', 'Dikejar Anjing', 'Telat Kerja', 'Olahraga Gaya'],
+            ['🗣️🗑️', 'Omong Kosong', 'Curhat ke Tong', 'Mulut Sampah', 'Napas Bau'],
+            ['👶🧅', 'Anak Bawang', 'Bayi Bau', 'Nangis Terus', 'Bukan Siapa-siapa'],
+            ['🩸💙', 'Darah Biru', 'Keturunan Avatar', 'Tinta Tumpah', 'Sakit Kedinginan'],
+            ['📏✋', 'Panjang Tangan', 'Suka Nyolong', 'Tangan Melar', 'Orang Karet'],
+            ['🍎👄', 'Buah Bibir', 'Gosip Tetangga', 'Lipstik Rasa Apel', 'Mulut Manis'],
+            ['🐛📚', 'Kutu Buku', 'Ulat Pinter', 'Buku Rusak', 'Hewan Rajin'],
+            ['⭐🏫', 'Bintang Kelas', 'Murid Jenius', 'Langit di Sekolah', 'Siswa Bersinar'],
+            ['🟩🪑', 'Meja Hijau', 'Sidang Pengadilan', 'Meja Papan Tulis', 'Perabotan Cat'],
+            ['🎈✋', 'Ringan Tangan', 'Suka Mukul', 'Tangan Melayang', 'Balon Daging'],
+            ['📈🍃', 'Naik Daun', 'Sedang Populer', 'Ulat Bulu', 'Kebawa Angin'],
+            ['🍉🔪', 'Belah Semangka', 'Eksekusi Buah', 'Musim Panas', 'Pesta Buah'],
+            ['🐈🐁', 'Tom & Jerry', 'Kucing Tikus', 'Kejar-kejaran', 'Tetangga Ribut'],
+            ['👁️💧', 'Air Mata', 'Kelilipan', 'Mata Bocor', 'Sedih Banget'],
+            ['👃🩸', 'Mimisan', 'Hidung Bocor', 'Kebanyakan Mikir', 'Donor Darah Salah'],
+            ['👂🔥', 'Telinga Panas', 'Lagi Digosipin', 'Kena Setrika', 'Infeksi Kuping']
+        ];
+
+        const TOTAL_LEVELS = 5;
+        const PUZZLES_PER_LEVEL = 5;
+        let currentLevel = 1;
+        let currentPuzzleInLevel = 1;
+        let activePuzzles = [];
+        let currentPuzzleIndex = 0; // Absolute index (0 to 24)
+        let isProcessing = false;
+
+        // UI Elements
+        const elMenu = document.getElementById('screen-menu');
+        const elGame = document.getElementById('screen-game');
+        const elLevel = document.getElementById('ui-level');
+        const elProgress = document.getElementById('ui-progress');
+        const elEmojis = document.getElementById('ui-emojis');
+        const elOptions = document.getElementById('ui-options');
+        
+        // Modals
+        const modPause = document.getElementById('modal-pause');
+        const modFeedback = document.getElementById('modal-feedback');
+        const modLevelUp = document.getElementById('modal-levelup');
+        const modTamat = document.getElementById('modal-tamat');
+
+        
+        // Shuffle Array (Fisher-Yates)
+        function shuffle(array) {
+            let currentIndex = array.length, randomIndex;
+            while (currentIndex != 0) {
+                randomIndex = Math.floor(Math.random() * currentIndex);
+                currentIndex--;
+                [array[currentIndex], array[randomIndex]] = [array[randomIndex], array[currentIndex]];
+            }
+            return array;
+        }
+
+        // Funny wrong feedback messages
+        const wrongMessages = [
+            "Mikir lagi, jangan asal pencet!",
+            "Kacau, masa gitu aja nggak tau?",
+            "Jauhhhh banget bang!",
+            "Fokus! Coba diliat lagi gambarnya.",
+            "Bukan itu woy! Wkwkwk",
+            "Kurang aqua nih kayanya?",
+            "Lah coba itu! Mikir keras ya?",
+            "Hampir bener... (boong deng, salah total)"
+        ];
+
+
+        function startGame() {
+            // Setup game state
+            currentLevel = 1;
+            currentPuzzleInLevel = 1;
+            currentPuzzleIndex = 0;
+            
+            // Randomly select 25 puzzles from the 50 DB
+            let shuffledDB = shuffle([...DB_PUZZLES]);
+            activePuzzles = shuffledDB.slice(0, TOTAL_LEVELS * PUZZLES_PER_LEVEL);
+            
+            // UI Toggle
+            elMenu.classList.add('hide');
+            elGame.classList.remove('hide');
+            
+            loadPuzzle();
+        }
+
+        function loadPuzzle() {
+            isProcessing = false;
+            elLevel.innerText = currentLevel;
+            
+            // Progress Bar (1 to 5) -> 20% to 100%
+            let progressPercent = (currentPuzzleInLevel / PUZZLES_PER_LEVEL) * 100;
+            elProgress.style.width = progressPercent + '%';
+
+            // Get Current Puzzle Data
+            let pData = activePuzzles[currentPuzzleIndex];
+            
+            // Animate In Emojis
+            elEmojis.classList.remove('pop-in');
+            void elEmojis.offsetWidth; // trigger reflow
+            elEmojis.innerText = pData[0];
+            elEmojis.classList.add('pop-in');
+
+            // Generate Options
+            let options = [
+                { text: pData[1], isCorrect: true },
+                { text: pData[2], isCorrect: false },
+                { text: pData[3], isCorrect: false },
+                { text: pData[4], isCorrect: false }
+            ];
+            
+            shuffle(options); // Randomize button positions
+            
+            elOptions.innerHTML = '';
+            options.forEach(opt => {
+                let btn = document.createElement('button');
+                btn.className = "btn-bounce bg-white border-2 border-gray-200 text-gray-700 font-bold py-4 px-2 rounded-2xl shadow-[0_4px_0_#e5e7eb] text-sm sm:text-base hover:bg-gray-50 flex items-center justify-center text-center leading-tight min-h-[80px]";
+                btn.innerText = opt.text;
+                btn.onclick = () => checkAnswer(opt.isCorrect, btn);
+                elOptions.appendChild(btn);
+            });
+        }
+
+
+        function checkAnswer(isCorrect, btnElement) {
+            if (isProcessing) return;
+            isProcessing = true;
+
+            if (isCorrect) {
+                // Correct styling
+                btnElement.classList.remove('bg-white', 'border-gray-200', 'text-gray-700', 'shadow-[0_4px_0_#e5e7eb]');
+                btnElement.classList.add('bg-green-500', 'border-green-600', 'text-white', 'shadow-[0_4px_0_#15803d]');
+                
+                setTimeout(() => {
+                    advanceGame();
+                }, 600);
+            } else {
+                // Wrong styling & feedback
+                btnElement.classList.add('bg-red-200');
+                document.getElementById('puzzle-container').classList.add('shake-anim');
+                
+                setTimeout(() => {
+                    document.getElementById('puzzle-container').classList.remove('shake-anim');
+                    btnElement.classList.remove('bg-red-200');
+                    showFeedback();
+                }, 400);
+            }
+        }
+
+        function advanceGame() {
+            currentPuzzleInLevel++;
+            currentPuzzleIndex++;
+
+            if (currentPuzzleInLevel > PUZZLES_PER_LEVEL) {
+                // Level Complete
+                if (currentLevel >= TOTAL_LEVELS) {
+                    showTamat(); // All levels done
+                } else {
+                    currentLevel++;
+                    currentPuzzleInLevel = 1;
+                    showLevelUp(); // Show modal then load next puzzle
+                }
+            } else {
+                loadPuzzle();
+            }
+        }
+
+
+        function showFeedback() {
+            let msg = wrongMessages[Math.floor(Math.random() * wrongMessages.length)];
+            document.getElementById('feedback-msg').innerText = msg;
+            modFeedback.classList.remove('hide');
+        }
+
+        function closeFeedback() {
+            modFeedback.classList.add('hide');
+            isProcessing = false;
+        }
+
+        function showLevelUp() {
+            document.getElementById('next-level-num').innerText = currentLevel;
+            modLevelUp.classList.remove('hide');
+        }
+
+        function startNextLevel() {
+            modLevelUp.classList.add('hide');
+            loadPuzzle();
+        }
+
+        function pauseGame() {
+            if (isProcessing && modFeedback.classList.contains('hide') === false) return;
+            modPause.classList.remove('hide');
+        }
+
+        function resumeGame() {
+            modPause.classList.add('hide');
+        }
+
+        function confirmRestart() {
+            // Custom restart handler without confirm()
+            modPause.classList.add('hide');
+            // Show custom restart UI or just directly restart for seamless flow
+            returnToMenu();
+        }
+
+        function returnToMenu() {
+            modPause.classList.add('hide');
+            modTamat.classList.add('hide');
+            elGame.classList.add('hide');
+            elMenu.classList.remove('hide');
+            stopConfetti();
+        }
+
+        
+        let confettiInterval;
+        function showTamat() {
+            modTamat.classList.remove('hide');
+            startConfetti();
+        }
+
+        function startConfetti() {
+            const colors = ['#f00', '#0f0', '#00f', '#ff0', '#0ff', '#f0f'];
+            const container = modTamat;
+            
+            confettiInterval = setInterval(() => {
+                let conf = document.createElement('div');
+                conf.className = 'confetti';
+                conf.style.left = Math.random() * 100 + 'vw';
+                conf.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                conf.style.animationDuration = Math.random() * 2 + 2 + 's'; // 2-4 seconds
+                
+                container.appendChild(conf);
+                
+                // Cleanup confetti
+                setTimeout(() => {
+                    if (conf.parentNode) conf.parentNode.removeChild(conf);
+                }, 4000);
+            }, 100);
+        }
+
+        function stopConfetti() {
+            if (confettiInterval) clearInterval(confettiInterval);
+            document.querySelectorAll('.confetti').forEach(el => el.remove());
+        }
+
+    </script>
+</body>
+</html>
